@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f1eb">
+  <title>Daily Panel — Instagram Poster</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Daily Panel home"><span class="brand-mark">DP</span><span>daily panel</span></a>
+      <div class="connection"><span class="connection-dot"></span><span id="connectionText">Checking publishing setup…</span></div>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">YOUR CARTOON, READY TO SHARE</p>
+      <h1>Make today’s post<br><em>a little lighter.</em></h1>
+      <p class="intro-copy">Bring your finished cartoon. Review the post. Publish only when you’re ready.</p>
+    </section>
+
+    <section class="workspace" aria-label="Create an Instagram post">
+      <form id="postForm" class="editor">
+        <div class="section-heading"><span class="step">01</span><div><h2>Add your cartoon</h2><p>Choose an image file to preview it here.</p></div></div>
+        <label id="dropzone" class="dropzone" for="imageFile">
+          <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp" required>
+          <span class="upload-icon" aria-hidden="true">↑</span>
+          <strong>Choose an image</strong>
+          <span class="muted">PNG, JPG, or WebP</span>
+          <span id="fileName" class="file-name"></span>
+        </label>
+
+        <div class="section-heading caption-heading"><span class="step">02</span><div><h2>Write a caption</h2><p>Add the words that go with your cartoon.</p></div></div>
+        <label class="sr-only" for="caption">Instagram caption</label>
+        <textarea id="caption" maxlength="2200" placeholder="A tiny observation from today…" required></textarea>
+        <div class="caption-meta"><span>Keep it in your voice.</span><span id="charCount">0 / 2,200</span></div>
+
+        <label class="url-label" for="imageUrl">Public image URL <span>Needed for Instagram publishing</span></label>
+        <input id="imageUrl" type="url" placeholder="https://…" autocomplete="url">
+        <p class="field-hint">The preview file stays on this computer. For publishing, enter a public HTTPS link to the same JPEG; Instagram must be able to fetch it. Image hosting will be added next.</p>
+
+        <div class="approval-note"><span class="approval-check">✓</span><p>You’ll see a final preview before anything is published.</p></div>
+        <a id="connectButton" class="connect-button" href="/auth/instagram" hidden>Connect Instagram account <span aria-hidden="true">↗</span></a>
+        <button id="publishButton" class="publish-button" type="submit" disabled>Approve &amp; publish <span aria-hidden="true">↗</span></button>
+        <p class="fine-print">Nothing is posted until you press this button.</p>
+        <div id="statusMessage" class="status-message" role="status" aria-live="polite"></div>
+      </form>
+
+      <aside class="preview-panel" aria-label="Post preview">
+        <div class="preview-topline"><span>LIVE PREVIEW</span><span class="preview-menu" aria-hidden="true">•••</span></div>
+        <div class="phone-card">
+          <div class="post-account"><span class="avatar">dp</span><span class="account-copy"><strong id="accountHandle">@dailythisthing</strong><span>Instagram post</span></span><span class="post-menu">•••</span></div>
+          <div class="artwork" id="artwork">
+            <div class="empty-art"><span class="sparkle">✳</span><strong>Your cartoon goes here</strong><span>Upload an image to see the preview</span></div>
+            <img id="previewImage" alt="Preview of your cartoon" hidden>
+          </div>
+          <div class="post-actions" aria-hidden="true"><span>♡</span><span>◯</span><span>↗</span><span class="save">♧</span></div>
+          <div class="preview-caption"><strong>@dailythisthing</strong> <span id="captionPreview">Your caption will appear here…</span></div>
+          <div class="preview-date">JUST NOW</div>
+        </div>
+        <p class="preview-footnote">Preview layout is illustrative. Instagram may crop images to fit its feed.</p>
+      </aside>
+    </section>
+
+    <footer><span>DAILY PANEL</span><span>One small story at a time.</span></footer>
+  </main>
+</body>
+</html>

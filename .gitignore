@@ -1,0 +1,6 @@
+.env
+.instagram-auth.json
+.instagram-auth.*.tmp
+node_modules/
+npm-debug.log*
+server-start.*.log

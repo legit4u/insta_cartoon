@@ -1,0 +1,12 @@
+{
+  "name": "instagram-cartoon-poster",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Approval-first local app for publishing a cartoon to Instagram",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
