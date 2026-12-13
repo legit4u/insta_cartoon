@@ -1,6 +1,9 @@
 .env
 .instagram-auth.json
 .instagram-auth.*.tmp
+.email-intake-state.json
+.email-intake-state.*.tmp
+email-drafts/
 node_modules/
 npm-debug.log*
 server-start.*.log

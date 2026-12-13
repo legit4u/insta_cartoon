@@ -6,10 +6,11 @@ A local, approval-first app for preparing a cartoon post and publishing it throu
 
 1. Install Node.js 20 or newer.
 2. Copy `.env.example` to `.env`.
-3. Start the app with `npm start`.
-4. Open <http://localhost:3000>.
+3. Install the app dependencies with `npm install`.
+4. Start the app with `npm start`.
+5. Open <http://localhost:3000>.
 
-The cartoon file is previewed in your browser and is not uploaded by this first version. Publishing needs a publicly reachable HTTPS image URL because Meta fetches the image from that URL. The preview upload and the publish URL should refer to the same cartoon.
+For a manual post, the selected cartoon is previewed in the browser and you provide its public HTTPS image URL. For an email draft, the app uploads the attachment to Cloudinary and fills the image URL automatically.
 
 ## Connect Instagram publishing
 
@@ -52,21 +53,44 @@ PORT=3000
 
 The OAuth callback exchanges the code server-side, finds the Instagram accounts shared with the app, and saves the token in the ignored `.instagram-auth.json` file. The app refuses to save a connection unless the username is exactly `dailythisthing`. Before every post it checks that the same account is still shared. Token expiry follows the setting chosen in Meta; reconnect if it expires or is revoked. Treat `.env` and `.instagram-auth.json` as secrets; never share their contents or commit them. Stop the tunnel when you finish connecting the account; open the app locally for everyday use.
 
+## Prepare drafts from Gmail
+
+The app can watch a **dedicated Gmail inbox** while the local server is running. It checks once a minute and also has a **Check now** button. It only imports emails whose subject starts with `[POSTER]`, and it imports exactly one JPEG, PNG, or WebP attachment up to 10 MB. The plain-text email body becomes the draft caption. It does not send, delete, or mark Gmail messages as read. Processed message IDs and pending drafts are stored locally so the same email is not imported twice.
+
+1. Use a dedicated Gmail account for poster messages. Enable 2-Step Verification and create a Google **App Password** for this app. Do not use your regular Google password. Google requires 2-Step Verification for App Passwords, and may not offer them for some managed or protected accounts. See [Google's App Password help](https://support.google.com/mail/answer/185833).
+2. In Cloudinary, copy the cloud name, API key, and API secret from the account's API settings. Email images are uploaded as public image assets so Meta can fetch them. Keep the Cloudinary API secret private.
+3. Enter the values in local `.env`:
+
+   ```ini
+   GMAIL_ADDRESS=your.dedicated.inbox@gmail.com
+   GMAIL_APP_PASSWORD=your_16_digit_app_password
+   GMAIL_SUBJECT_MARKER=[POSTER]
+   GMAIL_POLL_INTERVAL_MS=60000
+   CLOUDINARY_CLOUD_NAME=your_cloud_name
+   CLOUDINARY_API_KEY=your_cloudinary_api_key
+   CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+   ```
+
+4. Run `npm install`, restart `node server.js`, and keep it running. Send an email to the dedicated inbox with a subject starting `[POSTER]`, one image attachment, and the caption in the email body. The app checks it automatically or when you press **Check now**.
+5. Select **Use draft** to review the attachment and caption. Only pressing **Approve & publish** and confirming publishes it. Removing a draft deletes its local copy and asks Cloudinary to delete its hosted image.
+
+`GMAIL_APP_PASSWORD` and `CLOUDINARY_API_SECRET` are secrets. They belong only in the ignored local `.env`; never commit or share that file. Google App Passwords grant IMAP access to that Gmail inbox, which is why this workflow is designed for a dedicated inbox.
+
 ## Approval and publish flow
 
 The app keeps the publish button disabled until @dailythisthing is connected and the image, public URL, and caption are filled in. Clicking the button opens a final confirmation. Only after that confirmation does the server create an Instagram media container and publish it. The server keeps the access token out of browser code.
 
-The app currently requires you to host the cartoon at a public HTTPS URL yourself, such as a Cloudinary image URL:
+For manual posts, the app still needs you to host the cartoon at a public HTTPS URL yourself. For email drafts, it automatically uploads the image to Cloudinary, for example:
 
 ```text
 https://res.cloudinary.com/frrgvcxn/image/upload/v1797157376/13Dec26.png
 ```
 
-Enter this publicly accessible image URL in the app's public URL field. Meta fetches the image from that URL when publishing; a local preview file is not uploaded. A later milestone can add temporary image hosting so you do not need to find a public image URL manually.
+Meta fetches the image from the URL when publishing. Cloudinary images from email drafts are removed when you remove the draft or after it publishes.
 
 ## Current boundaries
 
 - Supports a single image post and caption.
-- A local image is used only for preview; Meta publishes the image at the public HTTPS URL field. Meta currently supports JPEG images for single-image publishing.
+- Manual local images are used only for preview; Meta publishes the image at the public HTTPS URL field. Email attachments are uploaded to Cloudinary automatically.
 - No AI cartoon generation or automatic daily scheduling is included yet.
 - Use an Instagram professional account and Meta app access that permits content publishing.

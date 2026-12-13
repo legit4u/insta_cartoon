@@ -8,6 +8,7 @@ const crypto = require('node:crypto');
 const root = __dirname;
 const authFile = path.join(root, '.instagram-auth.json');
 loadEnv(path.join(root, '.env'));
+const emailIntake = require('./email-intake');
 
 const port = Number(process.env.PORT || 3000);
 const graphVersion = process.env.INSTAGRAM_GRAPH_VERSION || 'v27.0';
@@ -224,6 +225,39 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
+  if (req.method === 'GET' && pathname === '/api/email/status') {
+    return sendJson(res, 200, emailIntake.getStatus());
+  }
+
+  if (req.method === 'POST' && pathname === '/api/email/sync') {
+    if (!hasSameOrigin(req)) return sendJson(res, 403, { error: 'Request origin check failed. Reload the poster app before checking Gmail.' });
+    try {
+      return sendJson(res, 200, await emailIntake.checkInbox());
+    } catch (error) {
+      return sendJson(res, 502, { error: error.message || 'Could not check the Gmail inbox.' });
+    }
+  }
+
+  const emailImageMatch = pathname.match(/^\/api\/email\/drafts\/([0-9a-f-]{36})\/image$/i);
+  if (req.method === 'GET' && emailImageMatch) {
+    const image = emailIntake.getDraftImage(emailImageMatch[1]);
+    if (!image) return sendJson(res, 404, { error: 'Draft image not found.' });
+    res.writeHead(200, {
+      'Content-Type': image.mimeType,
+      'Content-Length': image.buffer.length,
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff'
+    });
+    return res.end(image.buffer);
+  }
+
+  const deleteDraftMatch = pathname.match(/^\/api\/email\/drafts\/([0-9a-f-]{36})$/i);
+  if (req.method === 'DELETE' && deleteDraftMatch) {
+    if (!hasSameOrigin(req)) return sendJson(res, 403, { error: 'Request origin check failed. Reload the poster app before removing a draft.' });
+    const removed = await emailIntake.removeDraft(deleteDraftMatch[1]);
+    return sendJson(res, removed ? 200 : 404, removed ? { removed: true } : { error: 'Draft not found.' });
+  }
+
   if (req.method === 'GET' && pathname === '/auth/instagram') {
     if (!hasMetaConfig()) return sendSetupMessage(res);
     const state = crypto.randomBytes(32).toString('hex');
@@ -269,7 +303,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'POST' && pathname === '/api/publish') {
     try {
       if (!hasSameOrigin(req)) return sendJson(res, 403, { error: 'Request origin check failed. Reload the poster app before publishing.' });
-      const { imageUrl, caption } = await readJson(req);
+      const { imageUrl, caption, draftId } = await readJson(req);
       let auth = readAuth();
       if (!hasMetaConfig() || !auth?.accessToken) {
         return sendJson(res, 503, { error: 'Connect Instagram before publishing.' });
@@ -281,6 +315,7 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 400, { error: 'Enter a publicly accessible HTTPS image URL. Instagram must be able to fetch it.' });
       }
       const mediaId = await publishPost({ imageUrl, caption: caption.trim(), auth });
+      if (typeof draftId === 'string') await emailIntake.removeDraft(draftId);
       return sendJson(res, 200, { mediaId });
     } catch (error) {
       const status = error instanceof SyntaxError ? 400 : 502;
@@ -293,6 +328,10 @@ const server = http.createServer(async (req, res) => {
     return res.end('Method not allowed');
   }
   const requested = pathname === '/' ? '/index.html' : decodeURIComponent(pathname);
+  if (requested.startsWith('/email-drafts/')) {
+    res.writeHead(404);
+    return res.end('Not found');
+  }
   const filePath = path.resolve(root, `.${requested}`);
   if (!filePath.startsWith(`${root}${path.sep}`)) {
     res.writeHead(403);
@@ -315,4 +354,5 @@ server.on('error', error => {
 
 server.listen(port, 'localhost', () => {
   console.log(`Instagram Cartoon Poster is ready at http://localhost:${port}`);
+  emailIntake.startPolling();
 });

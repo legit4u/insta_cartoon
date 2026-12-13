@@ -23,6 +23,15 @@
 
     <section class="workspace" aria-label="Create an Instagram post">
       <form id="postForm" class="editor">
+        <section class="email-intake" aria-label="Email drafts">
+          <div class="email-intake-heading">
+            <div><h2>From Gmail</h2><p>Emails marked <code>[POSTER]</code> become drafts here.</p></div>
+            <button id="checkEmailButton" type="button">Check now</button>
+          </div>
+          <p id="emailStatus" class="email-status" role="status" aria-live="polite">Checking Gmail setup…</p>
+          <div id="emailDrafts" class="email-drafts"></div>
+        </section>
+
         <div class="section-heading"><span class="step">01</span><div><h2>Add your cartoon</h2><p>Choose an image file to preview it here.</p></div></div>
         <label id="dropzone" class="dropzone" for="imageFile">
           <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp" required>
@@ -39,7 +48,7 @@
 
         <label class="url-label" for="imageUrl">Public image URL <span>Needed for Instagram publishing</span></label>
         <input id="imageUrl" type="url" placeholder="https://…" autocomplete="url">
-        <p class="field-hint">The preview file stays on this computer. For publishing, enter a public HTTPS link to the same JPEG; Instagram must be able to fetch it. Image hosting will be added next.</p>
+        <p class="field-hint">For manual posts, enter a public HTTPS link to the same JPEG. Email drafts upload their image and fill this URL automatically.</p>
 
         <div class="approval-note"><span class="approval-check">✓</span><p>You’ll see a final preview before anything is published.</p></div>
         <a id="connectButton" class="connect-button" href="/auth/instagram" hidden>Connect Instagram account <span aria-hidden="true">↗</span></a>
